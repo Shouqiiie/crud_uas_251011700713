@@ -22,7 +22,7 @@ class AplikasiMobile extends Model
     public function getGambarUrlAttribute(): string
     {
         if ($this->gambar && Storage::disk('public')->exists($this->gambar)) {
-            return Storage::disk('public')->url($this->gambar);
+            return route('aplikasi.icon', [$this, 'v' => substr(sha1($this->gambar), 0, 12)]);
         }
 
         return asset('assets/images/placeholder-app.png');

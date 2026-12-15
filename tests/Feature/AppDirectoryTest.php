@@ -169,6 +169,8 @@ class AppDirectoryTest extends TestCase
         $created = AplikasiMobile::firstOrFail();
         $this->assertSame('StudyFlow', $created->nama_aplikasi);
         Storage::disk('public')->assertExists($created->gambar);
+        $this->get($created->gambar_url)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertContent(Storage::disk('public')->get($created->gambar));
 
         // Reflected in public catalog
         $this->get('/')->assertOk()->assertSee('StudyFlow');

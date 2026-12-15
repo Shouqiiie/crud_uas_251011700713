@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 // Public catalog
 Route::get('/', [PublicAplikasiController::class, 'index'])->name('home');
 Route::get('/aplikasi/{aplikasi}', [PublicAplikasiController::class, 'show'])->name('aplikasi.show');
+Route::get('/aplikasi/{aplikasi}/ikon', [PublicAplikasiController::class, 'icon'])->name('aplikasi.icon');
 
 // Authentication (manual session-based)
 Route::middleware('guest')->group(function () {

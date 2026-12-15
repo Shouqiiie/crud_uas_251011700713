@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\AplikasiMobile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -27,7 +29,7 @@ class AplikasiMobileController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateAplikasi($request, true);
-        $gambarPath = $request->file('gambar')->store('aplikasi', 'public');
+        $gambarPath = $this->storeImage($request->file('gambar'));
 
         try {
             AplikasiMobile::create([
@@ -63,7 +65,7 @@ class AplikasiMobileController extends Controller
         $newPath = null;
 
         if ($request->hasFile('gambar')) {
-            $newPath = $request->file('gambar')->store('aplikasi', 'public');
+            $newPath = $this->storeImage($request->file('gambar'));
         }
 
         try {
@@ -113,6 +115,23 @@ class AplikasiMobileController extends Controller
         return redirect()
             ->route('admin.aplikasi.index')
             ->with('success', 'Data aplikasi berhasil dihapus.');
+    }
+
+    private function storeImage(UploadedFile $file): string
+    {
+        $disk = Storage::disk('public');
+        $path = 'aplikasi/'.$file->hashName();
+        try {
+            $bytes = $file->get();
+            if ($bytes && $disk->put($path, $bytes) && $disk->get($path) === $bytes) {
+                return $path;
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        Log::error('Gambar aplikasi gagal ditulis atau dibaca kembali.');
+        throw ValidationException::withMessages(['gambar' => 'Gambar gagal disimpan. Data belum diubah. Silakan coba lagi.']);
     }
 
     private function validateAplikasi(Request $request, bool $isCreate): array

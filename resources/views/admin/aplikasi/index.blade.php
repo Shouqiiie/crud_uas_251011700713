@@ -31,7 +31,7 @@
     </div>
 </div>
 
-<div class="directory-panel ad-directory">
+<div class="directory-panel directory-list">
     @if ($aplikasi->isEmpty())
         <div class="ad-empty border-0 py-5">
             <h2 class="h5 fw-semibold mb-2">Belum ada data aplikasi mobile</h2>
@@ -39,8 +39,8 @@
             <a href="{{ route('admin.aplikasi.create') }}" class="btn btn-ad-primary">Tambah Aplikasi Pertama</a>
         </div>
     @else
-        <div class="ad-table-host">
-            <table id="aplikasiTable" class="table ad-table w-100" aria-label="Data aplikasi mobile">
+        <div class="directory-table-host">
+            <table id="aplikasiTable" class="table directory-table w-100" aria-label="Data aplikasi mobile">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -60,7 +60,7 @@
                                 <img
                                     src="{{ $app->gambar_url }}"
                                     alt="Ikon {{ $app->nama_aplikasi }}"
-                                    class="ad-table-thumb"
+                                    class="directory-table-thumb"
                                     onerror="this.onerror=null;this.src='{{ asset('assets/images/placeholder-app.png') }}';"
                                 >
                             </td>
