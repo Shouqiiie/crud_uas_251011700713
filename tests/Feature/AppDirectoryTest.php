@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AplikasiMobile;
 use App\Models\User;
+use Database\Seeders\AplikasiMobileSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -258,6 +259,34 @@ class AppDirectoryTest extends TestCase
         $this->assertStringContainsString('application/pdf', (string) $dataResponse->headers->get('Content-Type'));
         $this->assertStringStartsWith('%PDF', $dataResponse->getContent());
         $this->assertGreaterThan(1000, strlen($dataResponse->getContent()));
+        $this->assertMatchesRegularExpression('~/Subtype\s*/Image\b~', $dataResponse->getContent());
+    }
+
+    public function test_pdf_embeds_transparent_png_even_when_another_icon_is_missing(): void
+    {
+        $admin = $this->createAdmin();
+        $app = $this->createApp();
+        // Two RGBA pixels, one opaque and one semi-transparent.
+        Storage::disk('public')->put($app->gambar, base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGP4z8Dwn+E/Qz0AEHgDfYd7oN0AAAAASUVORK5CYII='
+        ));
+        $this->createApp(['gambar' => 'aplikasi/missing.png']);
+
+        $pdf = $this->actingAs($admin)->get(route('admin.aplikasi.pdf'))
+            ->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('~/Subtype\s*/Image\b~', $pdf);
+        $this->assertMatchesRegularExpression('~/SMask\s+\d+ 0 R~', $pdf);
+    }
+
+    public function test_pdf_includes_all_six_demo_icons_after_seeding_empty_storage(): void
+    {
+        $this->seed(AplikasiMobileSeeder::class);
+        $this->assertDatabaseCount('aplikasi_mobile', 6);
+        $pdf = $this->actingAs($this->createAdmin())->get(route('admin.aplikasi.pdf'))
+            ->assertOk()->getContent();
+
+        $this->assertSame(6, preg_match_all('~/Subtype\s*/Image\b~', $pdf));
     }
 
     public function test_t19_xss_payload_is_escaped_in_public_view(): void

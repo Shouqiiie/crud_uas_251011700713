@@ -3,8 +3,8 @@
 - **Tanggal:** 16 Desember 2026
 - **Environment:** Windows, PHP `8.5.13` (XAMPP), Laravel `12.77.0`, MariaDB `10.11.19`
 - **Database Testing:** `db_uas_251011700713_test` (terpisah dari `db_uas_251011700713`)
-- **Perintah:** `C:\xampp\php\php.exe artisan test`
-- **Hasil Ringkas:** **14 passed (99 assertions), 0 failed** (3.22s)
+- **Perintah** `php vendor/bin/phpunit --do-not-cache-result`
+- **Hasil setelah perbaikan ikon PDF** 16 tes lulus, 106 assertion, 0 gagal.
 
 ## Hasil Per Skenario PRD
 
@@ -25,7 +25,7 @@
 | T13 | Hapus data | **PASS** | Record & file terhapus |
 | T14 | Detail/edit ID tidak ada | **PASS** | HTTP 404 |
 | T15 | DataTables search, sort, pagination (browser) | **NOT RUN** | Perlu uji manual di browser |
-| T16 | Export PDF berisi data | **PASS** | MIME `application/pdf`, diawali `%PDF` (fallback nama file saat PHP GD nonaktif) |
+| T16 | Export PDF berisi data | **PASS** | MIME, signature, objek gambar, mask PNG transparan, ikon lain yang hilang dan enam ikon dari seeder. Render PDF data lokal menampilkan enam PNG dan satu JPEG. |
 | T17 | Export PDF saat data kosong | **PASS** | PDF valid dengan keterangan kosong |
 | T18 | Logout dan akses ulang admin | **PASS** | Harus login ulang |
 | T19 | Anti-XSS payload `<script>` | **PASS** | Output ter-escape di Blade |
@@ -36,4 +36,4 @@
 | T24 | Pencarian publik (`/?q=...`) | **PASS** | Filter & empty state hasil sesuai |
 
 ## Catatan Keterbatasan Environment
-- Ekstensi `php_gd.dll` diblokir oleh **Windows Application Control policy** di komputer lokal ini. `AplikasiReportController` menangani kondisi tersebut secara aman sehingga PDF tetap tergenerate valid tanpa error 500; pada komputer penguji dengan PHP `gd` aktif, thumbnail PNG/JPEG akan otomatis disematkan sebagai *data URI* lokal.
+- Windows memblokir `php_gd.dll` di komputer pengujian. Verifikasi dilakukan tanpa GD melalui endpoint pada feature test dan render keluaran controller memakai Windows.Data.Pdf. Jalur GD aktif belum diuji ulang.

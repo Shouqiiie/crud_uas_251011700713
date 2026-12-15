@@ -124,11 +124,6 @@
                     <td style="text-align: center;">
                         @if ($app->pdf_image_data_uri)
                             <img src="{{ $app->pdf_image_data_uri }}" alt="{{ $app->nama_aplikasi }}" class="thumb">
-                        @elseif (! $gdEnabled)
-                            <div style="width:36px;height:36px;margin:0 auto;background:#E8F3EF;border:1px solid #CFE3DC;color:#176B54;font-weight:bold;font-size:11px;line-height:36px;text-align:center;">
-                                {{ strtoupper(substr($app->nama_aplikasi, 0, 2)) }}
-                            </div>
-                            <div class="no-img" style="margin-top:2px;">(PHP GD nonaktif)</div>
                         @else
                             <span class="no-img">Tidak ada gambar</span>
                         @endif

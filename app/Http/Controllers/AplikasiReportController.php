@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AplikasiMobile;
+use App\Pdf\PngCanvas;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -26,16 +27,21 @@ class AplikasiReportController extends Controller
             'totalData' => $items->count(),
             'mahasiswaNama' => 'Muhammad Shouqi',
             'mahasiswaNim' => '251011700713',
-            'gdEnabled' => extension_loaded('gd'),
         ])->setPaper('a4', 'landscape');
+
+        if (! extension_loaded('gd')) {
+            $dompdf = $pdf->getDomPDF();
+            $canvas = new PngCanvas(paper: $dompdf->getPaperSize(), dompdf: $dompdf);
+            $dompdf->setCanvas($canvas);
+            $dompdf->getFontMetrics()->setCanvas($canvas);
+        }
 
         return $pdf->download($filename);
     }
 
     private function toLocalDataUri(?string $relativePath): ?string
     {
-        // Dompdf memerlukan ekstensi PHP GD untuk menyematkan gambar PNG/JPEG.
-        if (! extension_loaded('gd') || ! $relativePath || ! str_starts_with($relativePath, 'aplikasi/')) {
+        if (! $relativePath || ! str_starts_with($relativePath, 'aplikasi/')) {
             return null;
         }
 
@@ -45,13 +51,13 @@ class AplikasiReportController extends Controller
         }
 
         $fullPath = $disk->path($relativePath);
-        $mime = mime_content_type($fullPath) ?: 'image/png';
-        if (! in_array($mime, ['image/png', 'image/jpeg'], true)) {
+        $bytes = @file_get_contents($fullPath);
+        if ($bytes === false) {
             return null;
         }
 
-        $bytes = @file_get_contents($fullPath);
-        if ($bytes === false) {
+        $mime = @getimagesizefromstring($bytes)['mime'] ?? null;
+        if (! in_array($mime, ['image/png', 'image/jpeg'], true)) {
             return null;
         }
 

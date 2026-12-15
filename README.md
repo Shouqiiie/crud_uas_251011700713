@@ -17,7 +17,7 @@ Project UAS Rekayasa Web (Paket Soal 3) — **Muhammad Shouqi** (`251011700713`)
 ## Cara Menjalankan di Komputer Lokal
 
 1. Pastikan **PHP 8.3+**, **Composer**, dan **MySQL/MariaDB** (mis. XAMPP/Laragon) sudah tersedia dan berjalan.
-   *Catatan: aktifkan ekstensi PHP `zip` dan `pdo_mysql`. Aktifkan juga ekstensi `gd` agar thumbnail gambar otomatis disematkan di PDF (jika `gd` tidak aktif, PDF tetap valid dengan fallback teks nama file).*
+   Aktifkan ekstensi PHP `zip`, `pdo_mysql` dan `zlib`. Ekspor PDF mendukung JPEG dan PNG non-interlaced hingga 8 bit per kanal tanpa GD. Untuk PNG 16 bit, interlaced, atau PNG dengan kanal alfa yang melebihi 32 MiB setelah dekompresi, gunakan GD atau simpan ulang ikon sebagai JPEG atau PNG RGB 8 bit non-interlaced.
 2. Buat database MySQL:
    ```sql
    CREATE DATABASE IF NOT EXISTS db_uas_251011700713
@@ -40,6 +40,7 @@ Project UAS Rekayasa Web (Paket Soal 3) — **Muhammad Shouqi** (`251011700713`)
    php artisan db:seed
    php artisan storage:link
    ```
+   Seeder menyalin enam ikon demo dari `database/seeders/images/` ke disk publik bila diperlukan. Saat memindahkan data sendiri, salin juga file unggahan di `storage/app/public/aplikasi/`.
 5. Jalankan server lokal:
    ```bash
    php artisan serve --host=127.0.0.1 --port=8000

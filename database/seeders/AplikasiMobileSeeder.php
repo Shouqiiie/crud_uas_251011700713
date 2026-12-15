@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\AplikasiMobile;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class AplikasiMobileSeeder extends Seeder
 {
@@ -54,14 +56,26 @@ class AplikasiMobileSeeder extends Seeder
             ],
         ];
 
+        $disk = Storage::disk('public');
         foreach ($apps as $app) {
-            AplikasiMobile::firstOrCreate(
+            $record = AplikasiMobile::firstOrNew(
                 [
                     'nama_aplikasi' => $app['nama_aplikasi'],
                     'developer' => $app['developer'],
                 ],
                 $app
             );
+
+            $path = $app['gambar'];
+            if ($record->gambar === $path && $disk->missing($path)) {
+                $icon = file_get_contents(__DIR__.'/images/'.basename($path));
+                if ($icon === false || ! $disk->put($path, $icon)) {
+                    throw new RuntimeException("Gagal menyalin ikon demo $path.");
+                }
+            }
+            if (! $record->exists) {
+                $record->save();
+            }
         }
     }
 }
