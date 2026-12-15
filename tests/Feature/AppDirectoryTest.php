@@ -99,6 +99,11 @@ class AppDirectoryTest extends TestCase
     {
         $this->createAdmin('admin', 'secret1234');
 
+        $this->get('/login')->assertOk()
+            ->assertSee('name="_token"', false)
+            ->assertSee('id="toggle-password"', false)
+            ->assertSee('autocomplete="current-password"', false);
+
         // Empty fields
         $this->post('/login', ['username' => '', 'password' => ''])
             ->assertSessionHasErrors(['username', 'password']);
@@ -108,6 +113,10 @@ class AppDirectoryTest extends TestCase
         $this->post('/login', ['username' => 'admin', 'password' => 'salah'])
             ->assertSessionHasErrors(['username']);
         $this->assertGuest();
+        $this->get('/login')->assertOk()
+            ->assertSee('Username atau password tidak valid.')
+            ->assertSee('value="admin"', false)
+            ->assertDontSee('value="salah"', false);
 
         // Valid login
         $this->post('/login', ['username' => 'admin', 'password' => 'secret1234'])

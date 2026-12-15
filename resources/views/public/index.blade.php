@@ -1,51 +1,55 @@
 @extends('layouts.public')
 
-@section('title', 'Katalog Aplikasi Mobile')
+@section('title', 'AppDirectory')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/catalog.css') }}">
+@endpush
 
 @section('content')
-<section class="ad-header-band">
+<section class="catalog-hero">
     <div class="container">
-        <div class="row align-items-end g-3">
-            <div class="col-lg-7">
-                <h1 class="ad-page-title">Katalog Aplikasi Mobile</h1>
-                <p class="ad-page-subtitle">
-                    Daftar informasi aplikasi mobile yang tersimpan di AppDirectory.
-                    @if ($totalAplikasi > 0)
-                        Menampilkan <span class="ad-mono">{{ $totalAplikasi }}</span> aplikasi terdaftar.
-                    @endif
-                </p>
-            </div>
-            <div class="col-lg-5">
-                <form method="GET" action="{{ route('home') }}" class="d-flex gap-2" role="search">
-                    <label for="search-q" class="visually-hidden">Cari aplikasi atau developer</label>
-                    <input
-                        id="search-q"
-                        type="search"
-                        name="q"
-                        value="{{ $q }}"
-                        class="form-control"
-                        placeholder="Cari nama aplikasi atau developer"
-                    >
-                    <button type="submit" class="btn btn-ad-primary text-nowrap">Cari</button>
-                    @if ($q !== '')
-                        <a href="{{ route('home') }}" class="btn btn-ad-outline text-nowrap">Reset</a>
-                    @endif
-                </form>
-            </div>
+        <div>
+            <h1>Jelajahi <em>aplikasi.</em></h1>
+            <form method="GET" action="{{ route('home') }}" role="search" class="catalog-search">
+                <label for="search-q" class="visually-hidden">Cari nama aplikasi atau developer</label>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+                </svg>
+                <input id="search-q" type="search" name="q" value="{{ $q }}" placeholder="Cari aplikasi atau developer">
+                <button type="submit" class="btn btn-ad-primary">Cari</button>
+            </form>
         </div>
+        @if ($aplikasi->count() >= 3)
+            <div class="catalog-stack" aria-hidden="true">
+                @foreach ($aplikasi->getCollection()->take(3) as $sample)
+                    <div>
+                        <img src="{{ $sample->gambar_url }}" alt="" onerror="this.onerror=null;this.src='{{ asset('assets/images/placeholder-app.png') }}'">
+                        <span class="text-truncate">{{ $sample->nama_aplikasi }}</span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </section>
 
-<section class="container">
+<section class="container catalog-list">
+    <div class="catalog-heading">
+        <h2>{{ $q === '' ? 'Semua aplikasi' : 'Hasil pencarian' }}</h2>
+        <span>{{ $q === '' ? $totalAplikasi : $aplikasi->total() }} aplikasi</span>
+        @if ($q !== '' && $aplikasi->isNotEmpty())
+            <a class="ad-link ms-auto" href="{{ route('home') }}">Reset pencarian</a>
+        @endif
+    </div>
     @if ($aplikasi->count() === 0)
         <div class="ad-empty">
-            <h2 class="h5 fw-semibold mb-2">
+            <h3 class="h5 fw-semibold mb-2">
                 @if ($q !== '')
                     Tidak ada hasil untuk "{{ $q }}"
                 @else
                     Belum ada aplikasi yang terdaftar
                 @endif
-            </h2>
+            </h3>
             <p class="text-secondary mb-3">
                 @if ($q !== '')
                     Coba gunakan kata kunci nama aplikasi atau developer yang berbeda.
@@ -58,38 +62,26 @@
             @endif
         </div>
     @else
-        <div class="row g-3 g-md-4">
+        <div class="catalog-grid">
             @foreach ($aplikasi as $app)
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <article class="ad-card">
-                        <div class="d-flex align-items-start gap-3">
-                            <img
-                                src="{{ $app->gambar_url }}"
-                                alt="Ikon {{ $app->nama_aplikasi }}"
-                                class="ad-app-icon"
-                                onerror="this.onerror=null;this.src='{{ asset('assets/images/placeholder-app.png') }}';"
-                            >
-                            <div class="min-w-0 flex-grow-1">
-                                <h2 class="ad-card-title text-truncate">{{ $app->nama_aplikasi }}</h2>
-                                <p class="ad-card-dev text-truncate">{{ $app->developer }}</p>
-                                <div class="mt-2">
-                                    <span class="ad-version">v{{ ltrim($app->versi, 'vV') }}</span>
-                                </div>
-                            </div>
+                <article class="catalog-card">
+                    <div class="catalog-identity">
+                        <img src="{{ $app->gambar_url }}" alt="Ikon {{ $app->nama_aplikasi }}" width="64" height="64"
+                             onerror="this.onerror=null;this.src='{{ asset('assets/images/placeholder-app.png') }}'">
+                        <div>
+                            <h3><a class="stretched-link" href="{{ route('aplikasi.show', $app) }}">{{ $app->nama_aplikasi }}</a></h3>
+                            <div class="catalog-dev">{{ $app->developer }}</div>
                         </div>
-
-                        <p class="ad-card-desc">
-                            {{ \Illuminate\Support\Str::limit($app->deskripsi, 125) }}
-                        </p>
-
-                        <div class="ad-card-footer">
-                            <span class="ad-id-tag">ID #{{ $app->id_aplikasi }}</span>
-                            <a href="{{ route('aplikasi.show', $app) }}" class="ad-link">
-                                Lihat detail &rarr;
-                            </a>
-                        </div>
-                    </article>
-                </div>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 19 19 5M6 5h13v13"/>
+                        </svg>
+                    </div>
+                    <p>{{ \Illuminate\Support\Str::limit($app->deskripsi, 150) }}</p>
+                    <footer>
+                        <span>v{{ ltrim($app->versi, 'vV') }}</span>
+                        <span>ID #{{ $app->id_aplikasi }}</span>
+                    </footer>
+                </article>
             @endforeach
         </div>
 

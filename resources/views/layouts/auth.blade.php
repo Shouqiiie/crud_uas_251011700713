@@ -6,11 +6,13 @@
     <title>@yield('title', 'Masuk Admin') — AppDirectory</title>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/login.css') }}">
 </head>
-<body class="justify-content-center py-5">
-    <main class="container d-flex flex-column justify-content-center">
+<body>
+    <main class="login-page">
         @yield('content')
     </main>
     <script src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/js/login.js') }}"></script>
 </body>
 </html>

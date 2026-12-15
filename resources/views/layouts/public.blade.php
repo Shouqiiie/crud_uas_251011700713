@@ -6,6 +6,7 @@
     <title>@yield('title', 'AppDirectory') — Katalog Aplikasi Mobile</title>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+    @stack('styles')
 </head>
 <body>
     <header class="ad-navbar">

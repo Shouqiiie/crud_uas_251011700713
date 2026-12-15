@@ -400,6 +400,7 @@ select:focus-visible,
   color: var(--ad-ink-secondary);
   font-size: .82rem;
 }
+.ad-directory .dt-info { padding-inline: 1rem; }
 .ad-directory .dt-length select { min-height: 38px; margin-right: .3rem; }
 .ad-directory .dt-container .table-responsive { display: block; }
 .ad-directory table.ad-table {
