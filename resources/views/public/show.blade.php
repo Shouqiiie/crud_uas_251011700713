@@ -14,7 +14,7 @@
         </a>
     </div>
 
-    <div class="ad-panel p-4 p-md-5">
+    <div class="directory-panel p-4 p-md-5">
         <div class="d-flex flex-column flex-sm-row align-items-start gap-4 pb-4 border-bottom">
             <img
                 src="{{ $aplikasi->gambar_url }}"

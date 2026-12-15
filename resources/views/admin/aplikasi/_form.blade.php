@@ -15,7 +15,7 @@
         <h1 class="ad-page-title mt-2">{{ $isEdit ? 'Edit aplikasi' : 'Tambah aplikasi' }}</h1>
     </header>
 
-    <section class="ad-panel editor-info">
+    <section class="directory-panel editor-info">
         <h2>Informasi aplikasi</h2>
         <div class="row g-4">
             <div class="col-sm-4">
@@ -53,7 +53,7 @@
     </section>
 
     <aside class="editor-media">
-        <section class="ad-panel">
+        <section class="directory-panel">
             <h2>Ikon aplikasi @if ($isEdit)<small>Opsional</small>@else<span class="text-danger">*</span>@endif</h2>
             <label class="editor-upload" for="gambar">
                 <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -75,7 +75,7 @@
         </section>
         <section class="editor-preview">
             <h2>Pratinjau katalog</h2>
-            <article class="ad-panel">
+            <article class="directory-panel">
                 <div class="d-flex gap-3 align-items-center">
                     <img id="gambarPreview" src="{{ $image }}" width="56" height="56" alt="Ikon aplikasi"
                          data-fallback="{{ asset('assets/images/placeholder-app.png') }}">

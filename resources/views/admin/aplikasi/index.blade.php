@@ -31,7 +31,7 @@
     </div>
 </div>
 
-<div class="ad-panel ad-directory">
+<div class="directory-panel ad-directory">
     @if ($aplikasi->isEmpty())
         <div class="ad-empty border-0 py-5">
             <h2 class="h5 fw-semibold mb-2">Belum ada data aplikasi mobile</h2>
