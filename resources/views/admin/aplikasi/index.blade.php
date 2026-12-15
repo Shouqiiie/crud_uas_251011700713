@@ -31,7 +31,7 @@
     </div>
 </div>
 
-<div class="ad-panel p-3 p-md-4">
+<div class="ad-panel ad-directory">
     @if ($aplikasi->isEmpty())
         <div class="ad-empty border-0 py-5">
             <h2 class="h5 fw-semibold mb-2">Belum ada data aplikasi mobile</h2>
@@ -39,8 +39,8 @@
             <a href="{{ route('admin.aplikasi.create') }}" class="btn btn-ad-primary">Tambah Aplikasi Pertama</a>
         </div>
     @else
-        <div class="table-responsive">
-            <table id="aplikasiTable" class="table ad-table w-100">
+        <div class="ad-table-host">
+            <table id="aplikasiTable" class="table ad-table w-100" aria-label="Data aplikasi mobile">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -64,25 +64,28 @@
                                     onerror="this.onerror=null;this.src='{{ asset('assets/images/placeholder-app.png') }}';"
                                 >
                             </td>
-                            <td class="fw-medium">{{ $app->nama_aplikasi }}</td>
+                            <td class="fw-semibold">{{ $app->nama_aplikasi }}</td>
                             <td class="text-secondary">{{ $app->developer }}</td>
                             <td><span class="ad-version">v{{ ltrim($app->versi, 'vV') }}</span></td>
-                            <td class="text-secondary" style="max-width: 280px;">
+                            <td class="text-secondary ad-summary">
                                 {{ \Illuminate\Support\Str::limit($app->deskripsi, 90) }}
                             </td>
                             <td class="text-end text-nowrap">
                                 <div class="d-inline-flex gap-1">
-                                    <a href="{{ route('admin.aplikasi.edit', $app) }}" class="btn btn-ad-outline btn-sm">
+                                    <a href="{{ route('admin.aplikasi.edit', $app) }}" class="btn btn-sm ad-edit" aria-label="Edit {{ $app->nama_aplikasi }}">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
                                         Edit
                                     </a>
                                     <button
                                         type="button"
-                                        class="btn btn-ad-danger-outline btn-sm"
+                                        class="btn btn-sm ad-delete"
+                                        aria-label="Hapus {{ $app->nama_aplikasi }}"
                                         data-bs-toggle="modal"
                                         data-bs-target="#deleteModal"
                                         data-action="{{ route('admin.aplikasi.destroy', $app) }}"
                                         data-name="{{ $app->nama_aplikasi }}"
                                     >
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
                                         Hapus
                                     </button>
                                 </div>

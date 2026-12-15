@@ -4,15 +4,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const tableEl = window.jQuery('#aplikasiTable');
     if (tableEl.length && tableEl.find('tbody tr td').length > 1) {
       tableEl.DataTable({
-        pageLength: 10,
+        pageLength: 6,
+        lengthMenu: [6, 10, 25, 50, 100],
+        layout: {
+          topStart: 'search',
+          topEnd: 'pageLength',
+          bottomEnd: { paging: { firstLast: false, buttons: 3 } }
+        },
+        initComplete: function () {
+          const container = this.api().table().container();
+          container.querySelector('.dt-search label').classList.add('visually-hidden');
+          const scroll = tableEl[0].parentElement;
+          scroll.classList.add('table-responsive');
+          scroll.tabIndex = 0;
+          scroll.setAttribute('role', 'region');
+          scroll.setAttribute('aria-label', 'Daftar aplikasi, geser untuk melihat semua kolom');
+        },
         order: [[0, 'desc']],
         columnDefs: [
+          { orderSequence: ['asc', 'desc'], targets: 0 },
           { orderable: false, searchable: false, targets: [1, 6] }
         ],
         language: {
-          search: 'Cari:',
-          lengthMenu: 'Tampilkan _MENU_ data',
-          info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+          search: 'Cari aplikasi',
+          searchPlaceholder: 'Cari aplikasi, developer, versi…',
+          lengthMenu: '_MENU_ per halaman',
+          info: '_START_–_END_ dari _TOTAL_ aplikasi',
           infoEmpty: 'Menampilkan 0 data',
           infoFiltered: '(difilter dari _MAX_ total data)',
           zeroRecords: 'Tidak ada data aplikasi yang cocok.',
@@ -20,8 +37,11 @@ document.addEventListener('DOMContentLoaded', function () {
           paginate: {
             first: 'Awal',
             last: 'Akhir',
-            next: 'Berikutnya',
-            previous: 'Sebelumnya'
+            next: '›',
+            previous: '‹'
+          },
+          aria: {
+            paginate: { next: 'Halaman berikutnya', previous: 'Halaman sebelumnya', number: 'Halaman %d' }
           }
         }
       });
