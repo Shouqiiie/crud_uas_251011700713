@@ -1,120 +1,97 @@
 @php
     $isEdit = isset($aplikasi);
+    $image = $aplikasi->gambar_url ?? asset('assets/images/placeholder-app.png');
 @endphp
 
-<div class="row g-3">
+<form id="app-editor" method="POST" enctype="multipart/form-data" novalidate
+      action="{{ $isEdit ? route('admin.aplikasi.update', $aplikasi) : route('admin.aplikasi.store') }}">
+    @csrf
     @if ($isEdit)
-        <div class="col-md-3">
-            <label for="id_aplikasi" class="form-label">ID Aplikasi</label>
-            <input
-                id="id_aplikasi"
-                type="text"
-                class="form-control ad-mono bg-light"
-                value="{{ $aplikasi->id_aplikasi }}"
-                readonly
-                disabled
-            >
-        </div>
+        @method('PUT')
     @endif
 
-    <div class="{{ $isEdit ? 'col-md-9' : 'col-12' }}">
-        <label for="nama_aplikasi" class="form-label">Nama aplikasi <span class="text-danger">*</span></label>
-        <input
-            id="nama_aplikasi"
-            type="text"
-            name="nama_aplikasi"
-            value="{{ old('nama_aplikasi', $aplikasi->nama_aplikasi ?? '') }}"
-            class="form-control @error('nama_aplikasi') is-invalid @enderror"
-            maxlength="150"
-            required
-        >
-        @error('nama_aplikasi')
-            <div class="invalid-feedback d-block">{{ $message }}</div>
-        @enderror
-    </div>
+    <header>
+        <a href="{{ route('admin.aplikasi.index') }}" class="ad-link">← Daftar aplikasi</a>
+        <h1 class="ad-page-title mt-2">{{ $isEdit ? 'Edit aplikasi' : 'Tambah aplikasi' }}</h1>
+    </header>
 
-    <div class="col-md-7">
-        <label for="developer" class="form-label">Developer <span class="text-danger">*</span></label>
-        <input
-            id="developer"
-            type="text"
-            name="developer"
-            value="{{ old('developer', $aplikasi->developer ?? '') }}"
-            class="form-control @error('developer') is-invalid @enderror"
-            maxlength="150"
-            required
-        >
-        @error('developer')
-            <div class="invalid-feedback d-block">{{ $message }}</div>
-        @enderror
-    </div>
-
-    <div class="col-md-5">
-        <label for="versi" class="form-label">Versi <span class="text-danger">*</span></label>
-        <input
-            id="versi"
-            type="text"
-            name="versi"
-            value="{{ old('versi', $aplikasi->versi ?? '') }}"
-            class="form-control ad-mono @error('versi') is-invalid @enderror"
-            placeholder="Contoh: 1.0.0 atau 2.3-beta"
-            maxlength="50"
-            required
-        >
-        @error('versi')
-            <div class="invalid-feedback d-block">{{ $message }}</div>
-        @enderror
-    </div>
-
-    <div class="col-12">
-        <label for="deskripsi" class="form-label">Deskripsi <span class="text-danger">*</span></label>
-        <textarea
-            id="deskripsi"
-            name="deskripsi"
-            rows="4"
-            class="form-control @error('deskripsi') is-invalid @enderror"
-            maxlength="5000"
-            required
-        >{{ old('deskripsi', $aplikasi->deskripsi ?? '') }}</textarea>
-        @error('deskripsi')
-            <div class="invalid-feedback d-block">{{ $message }}</div>
-        @enderror
-    </div>
-
-    <div class="col-12">
-        <label for="gambar" class="form-label">
-            Gambar / Ikon aplikasi
-            @if (! $isEdit)
-                <span class="text-danger">*</span>
-            @else
-                <span class="text-secondary fw-normal">(opsional, kosongkan jika tidak diganti)</span>
-            @endif
-        </label>
-
-        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
-            <img
-                id="gambarPreview"
-                src="{{ $isEdit ? $aplikasi->gambar_url : asset('assets/images/placeholder-app.png') }}"
-                alt="{{ $isEdit ? 'Gambar ' . $aplikasi->nama_aplikasi : 'Pratinjau gambar' }}"
-                class="ad-preview-box {{ $isEdit ? '' : 'd-none' }}"
-                onerror="this.onerror=null;this.src='{{ asset('assets/images/placeholder-app.png') }}';"
-            >
-            <div class="flex-grow-1">
-                <input
-                    id="gambar"
-                    type="file"
-                    name="gambar"
-                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                    class="form-control @error('gambar') is-invalid @enderror"
-                    {{ $isEdit ? '' : 'required' }}
-                >
-                <div class="form-text text-secondary" id="gambarPreviewHint">
-                    Format didukung: JPG, JPEG, atau PNG. Ukuran maksimal 2 MB.
+    <section class="ad-panel editor-info">
+        <h2>Informasi aplikasi</h2>
+        <div class="row g-4">
+            <div class="col-sm-4">
+                <label for="id_aplikasi" class="form-label">ID aplikasi</label>
+                <input id="id_aplikasi" class="form-control ad-mono bg-light text-secondary" readonly
+                       value="{{ $aplikasi->id_aplikasi ?? 'Otomatis' }}">
+            </div>
+            @foreach ([
+                ['nama_aplikasi', 'Nama aplikasi', 'Contoh: NoteNest', 8, 150],
+                ['developer', 'Developer', 'Contoh: Studio Nusa', 8, 150],
+                ['versi', 'Versi', '1.0.0', 4, 50],
+            ] as [$field, $label, $example, $width, $limit])
+                <div class="col-sm-{{ $width }}">
+                    <label for="{{ $field }}" class="form-label">{{ $label }} <span class="text-danger">*</span></label>
+                    <input id="{{ $field }}" name="{{ $field }}" required maxlength="{{ $limit }}"
+                           value="{{ old($field, $aplikasi->{$field} ?? '') }}" placeholder="{{ $example }}"
+                           class="form-control @error($field) is-invalid @enderror"
+                           @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror>
+                    @error($field)
+                        <div id="{{ $field }}-error" class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
-                @error('gambar')
-                    <div class="invalid-feedback d-block">{{ $message }}</div>
+            @endforeach
+            <div class="col-12">
+                <label for="deskripsi" class="form-label">Deskripsi <span class="text-danger">*</span></label>
+                <textarea id="deskripsi" name="deskripsi" rows="7" maxlength="5000" required
+                          placeholder="Jelaskan kegunaan dan fitur utama aplikasi."
+                          class="form-control @error('deskripsi') is-invalid @enderror"
+                          @error('deskripsi') aria-invalid="true" aria-describedby="deskripsi-error" @enderror>{{ old('deskripsi', $aplikasi->deskripsi ?? '') }}</textarea>
+                @error('deskripsi')
+                    <div id="deskripsi-error" class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
         </div>
+    </section>
+
+    <aside class="editor-media">
+        <section class="ad-panel">
+            <h2>Ikon aplikasi @if ($isEdit)<small>Opsional</small>@else<span class="text-danger">*</span>@endif</h2>
+            <label class="editor-upload" for="gambar">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+                </svg>
+                <strong>{{ $isEdit ? 'Ganti gambar' : 'Pilih gambar' }}</strong>
+                <small id="image-help">JPG atau PNG · Maksimal 2 MB</small>
+                <input id="gambar" name="gambar" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                       aria-describedby="image-help image-status @error('gambar') image-error @enderror"
+                       @error('gambar') aria-invalid="true" @enderror @required(! $isEdit)>
+            </label>
+            <div class="d-flex gap-2 align-items-center mt-2">
+                <small id="image-status" role="status">{{ $isEdit ? 'Gambar saat ini tetap digunakan.' : 'Belum ada file dipilih.' }}</small>
+                <button type="button" class="btn btn-sm btn-ad-outline ms-auto" id="clear-image" hidden>Batalkan</button>
+            </div>
+            @error('gambar')
+                <div id="image-error" class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+        </section>
+        <section class="editor-preview">
+            <h2>Pratinjau katalog</h2>
+            <article class="ad-panel">
+                <div class="d-flex gap-3 align-items-center">
+                    <img id="gambarPreview" src="{{ $image }}" width="56" height="56" alt="Ikon aplikasi"
+                         data-fallback="{{ asset('assets/images/placeholder-app.png') }}">
+                    <div>
+                        <strong data-preview="nama_aplikasi">Nama aplikasi</strong>
+                        <small data-preview="developer">Developer</small>
+                    </div>
+                </div>
+                <p data-preview="deskripsi">Deskripsi aplikasi akan tampil di sini.</p>
+                <span class="ad-version" data-preview="versi">Versi</span>
+            </article>
+        </section>
+    </aside>
+
+    <div class="editor-actions">
+        <a href="{{ route('admin.aplikasi.index') }}" class="btn btn-ad-outline">Batal</a>
+        <button type="submit" class="btn btn-ad-primary">{{ $isEdit ? 'Simpan perubahan' : 'Simpan aplikasi' }}</button>
     </div>
-</div>
+</form>

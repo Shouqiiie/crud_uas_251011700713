@@ -48,32 +48,62 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Image preview before upload
-  const fileInput = document.getElementById('gambar');
-  const previewImg = document.getElementById('gambarPreview');
-  const previewHint = document.getElementById('gambarPreviewHint');
-  if (fileInput && previewImg) {
-    fileInput.addEventListener('change', function () {
-      const file = this.files && this.files[0];
-      if (!file) {
-        return;
+  const editor = document.getElementById('app-editor');
+  if (editor) {
+    editor.querySelectorAll('[data-preview]').forEach((target) => {
+      const field = editor.elements[target.dataset.preview];
+      const placeholder = target.textContent;
+      function update() {
+        const value = field.value.trim();
+        target.textContent = value && field.name === 'versi'
+          ? 'v' + value.replace(/^[vV]+/, '')
+          : value || placeholder;
       }
-      if (!['image/jpeg', 'image/png'].includes(file.type)) {
-        if (previewHint) {
-          previewHint.textContent = 'Format file harus JPG atau PNG.';
-        }
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        previewImg.src = e.target.result;
-        previewImg.classList.remove('d-none');
-        if (previewHint) {
-          previewHint.textContent = 'Pratinjau: ' + file.name;
-        }
-      };
-      reader.readAsDataURL(file);
+      field.addEventListener('input', update);
+      update();
     });
+
+    const input = editor.elements.gambar;
+    const image = document.getElementById('gambarPreview');
+    const status = document.getElementById('image-status');
+    const clear = document.getElementById('clear-image');
+    const original = image.src;
+    const hint = status.textContent;
+    let previewUrl;
+
+    function updateImage() {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      const file = input.files[0];
+      clear.hidden = !file;
+      const invalid = file && (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2097152);
+      status.classList.toggle('text-danger', Boolean(invalid));
+      status.textContent = file ? file.name : hint;
+      if (invalid) {
+        status.textContent += ' — Pilih JPG atau PNG maksimal 2 MB.';
+      } else if (file) {
+        previewUrl = URL.createObjectURL(file);
+      }
+      image.src = previewUrl || original;
+    }
+
+    image.addEventListener('error', () => {
+      if (image.src === image.dataset.fallback) return;
+      if (image.src === previewUrl) {
+        status.textContent = input.files[0].name + ' — Gambar tidak dapat dibaca.';
+        status.classList.add('text-danger');
+        image.src = original;
+      } else {
+        image.src = image.dataset.fallback;
+      }
+    });
+    input.addEventListener('change', updateImage);
+    clear.addEventListener('click', () => {
+      input.value = '';
+      updateImage();
+      input.focus();
+    });
+    updateImage();
   }
 
   // Delete confirmation modal
