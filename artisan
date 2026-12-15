@@ -13,6 +13,28 @@ require __DIR__.'/vendor/autoload.php';
 /** @var Application $app */
 $app = require_once __DIR__.'/bootstrap/app.php';
 
+// Wasmer's noninteractive post-deploy job invokes exactly "php artisan migrate".
+// Only initialize the approved, empty managed database. Never migrate on HTTP requests.
+if (PHP_SAPI === 'cli' && array_slice($_SERVER['argv'] ?? [], 1) === ['migrate']
+    && env('DB_NAME') === 'appdirectory'
+    && env('APP_URL') === 'https://appdirectory-shouqi.wasmer.app') {
+    $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    $db = $app['db']->connection();
+    if (! $app->environment('production') || $db->getDriverName() !== 'mysql'
+        || ! str_starts_with((string) $db->getConfig('host'), 'db.fr-roub1.')
+        || $db->selectOne('SELECT DATABASE() AS current_db')->current_db !== 'appdirectory') {
+        throw new RuntimeException('Unexpected database target. Initialization stopped.');
+    }
+
+    if ($db->getSchemaBuilder()->getTableListing() !== []) {
+        echo "Skipping initialization: database is not empty.\n";
+        exit(0);
+    }
+
+    exit($app->handleCommand(new ArgvInput(['artisan', 'migrate', '--force', '--no-interaction'])));
+}
+
+
 $status = $app->handleCommand(new ArgvInput);
 
 exit($status);
