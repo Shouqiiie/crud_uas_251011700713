@@ -67,7 +67,7 @@
                             <td class="fw-semibold">{{ $app->nama_aplikasi }}</td>
                             <td class="text-secondary">{{ $app->developer }}</td>
                             <td><span class="ad-version">v{{ ltrim($app->versi, 'vV') }}</span></td>
-                            <td class="text-secondary ad-summary">
+                            <td class="text-secondary directory-description">
                                 {{ \Illuminate\Support\Str::limit($app->deskripsi, 90) }}
                             </td>
                             <td class="text-end text-nowrap">

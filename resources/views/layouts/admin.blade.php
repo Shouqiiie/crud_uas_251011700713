@@ -6,7 +6,7 @@
     <title>@yield('title', 'Panel Admin') — AppDirectory</title>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/datatables/dataTables.bootstrap5.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=directory-table">
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}?v=directory-description">
 </head>
 <body>
     <header class="ad-navbar">
